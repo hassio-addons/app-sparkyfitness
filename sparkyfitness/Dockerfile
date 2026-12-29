@@ -35,8 +35,8 @@ COPY patches /patches
 # hadolint ignore=DL3016
 RUN \
     apk add --no-cache \
-        nodejs=24.24.0-r0 \
-        npm=11.12.1-r0 \
+        nodejs=26.15.1-r0 \
+        npm=12.2.3-r0 \
         python3=3.14.11-r0 \
     \
     && curl -J -L -o /tmp/sparkyfitness.tar.gz \
@@ -84,9 +84,9 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN \
     apk add --no-cache \
         nginx=1.30.9-r0 \
-        nodejs=24.24.0-r0 \
-        postgresql18-client=18.7-r0 \
-        postgresql18=18.7-r0 \
+        nodejs=26.15.1-r0 \
+        postgresql18-client=18.7-r1 \
+        postgresql18=18.7-r1 \
     \
     && rm -f -r \
         /etc/nginx \
