@@ -24,6 +24,8 @@ Three decisions were made up front so this upgrade stays possible.
   newer Alpine in the base image therefore never changes the major as a side
   effect; it only changes when someone edits the `Dockerfile`. It also means
   two majors can be installed side by side, which is what `pg_upgrade` needs.
+  Both need their `-contrib` package too: the database uses the `unaccent`
+  extension, and `pg_upgrade` refuses to run when either side is without it.
   Alpine only carries a few majors per release, so a base image update will
   eventually force this upgrade, but it cannot happen by accident.
 

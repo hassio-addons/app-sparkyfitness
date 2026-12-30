@@ -235,7 +235,11 @@ export async function homeAssistantIngressAuth(
 ) {
   // Restoring one of SparkyFitness' own backups replaces the database, and
   // with it every session there is. None of those remembered here survive it.
-  if (req.path === '/api/admin/backup/restore') {
+  // There are two ways to: from an uploaded backup, and from a stored one.
+  if (
+    req.path === '/api/admin/backup/restore' ||
+    req.path === '/api/admin/backup/restore-existing'
+  ) {
     res.on('finish', () => sessions.clear());
   }
 

@@ -47,19 +47,29 @@
 
   // Home Assistant shows the app at /app/<slug>, and loads it from the start
   // of the Ingress path whatever follows that. Whatever does follow, like the
-  // /fitbit/callback?code=... a service sent the browser back to, is only in
-  // the address of Home Assistant's own page. That page is on the same origin,
+  // /fitbit/callback?code=... a service sent the browser back to, or the
+  // /challenges/join#... of an invite somebody was sent, is only in the
+  // address of Home Assistant's own page. That page is on the same origin,
   // so it is read from there, and the app is started on it instead, before
   // the router looks. Home Assistant is then asked to drop it from its own
   // address, so that reloading the page does not play the callback again.
   try {
     var parent = window.parent;
-    var panel = /^(\/app\/[^/]+)(\/.+)$/.exec(parent.location.pathname);
-    if (parent !== window && panel && window.location.pathname === base + '/') {
+    var panel = /^(\/app\/[^/]+)(\/.+)?\/?$/.exec(parent.location.pathname);
+    if (parent !== window && panel) {
+      // Where to send somebody else to have them end up in the app.
+      window.__sparkyPanelBase = origin + panel[1];
+    }
+    if (
+      parent !== window &&
+      panel &&
+      panel[2] &&
+      window.location.pathname === base + '/'
+    ) {
       window.history.replaceState(
         window.history.state,
         '',
-        base + panel[2] + parent.location.search
+        base + panel[2] + parent.location.search + parent.location.hash
       );
       parent.postMessage(
         {

@@ -81,11 +81,15 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # Alpine in the base image cannot move this app to another major behind its
 # back. PostgreSQL cannot read a data directory written by another major, so
 # that is a deliberate step, described in POSTGRES-UPGRADE.md.
+#
+# The contrib package has the extension SparkyFitness searches with, which
+# finds words whether or not they are typed with their accents.
 RUN \
     apk add --no-cache \
         nginx=1.30.9-r0 \
         nodejs=26.15.1-r0 \
         postgresql18-client=18.7-r1 \
+        postgresql18-contrib=18.7-r1 \
         postgresql18=18.7-r1 \
     \
     && rm -f -r \
