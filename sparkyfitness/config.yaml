@@ -8,6 +8,9 @@ homeassistant: 2026.2.0
 ingress: true
 ingress_stream: true
 init: false
+# SparkyFitness takes up to 15 seconds to finish what it is doing, and PostgreSQL
+# only stops after it. Supervisor would end both after 10.
+timeout: 30
 panel_icon: mdi:run-fast
 arch:
   - aarch64

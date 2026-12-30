@@ -87,10 +87,27 @@ def patch_frontend(root: Path) -> None:
         "window.location.pathname.replace(/\\/+/g, '/')",
         f"window.location.pathname.slice({BASE}.length).replace(/\\/+/g, '/')",
     )
+    diary = frontend / "src" / "pages" / "Diary"
+    for name, expected in (
+        ("ExerciseCard.tsx", 3),
+        ("ExercisePresetEntryDisplay.tsx", 1),
+    ):
+        substitute(
+            diary / name,
+            "`${window.location.pathname}${window.location.search}`",
+            f"`${{window.location.pathname.slice({BASE}.length)}}"
+            "${window.location.search}`",
+            expected=expected,
+        )
+
+    # An invite to a challenge is a link to hand to somebody else. Under
+    # Ingress that is the page Home Assistant shows the app on, which passes
+    # the rest of the address on to the app.
     substitute(
-        frontend / "src" / "pages" / "Diary" / "ExerciseCard.tsx",
-        "`${window.location.pathname}${window.location.search}`",
-        f"`${{window.location.pathname.slice({BASE}.length)}}${{window.location.search}}`",
+        frontend / "src" / "pages" / "Challenges" / "InvitePanel.tsx",
+        "challengeInviteLink(window.location.origin, invite.code)",
+        "challengeInviteLink("
+        "window.__sparkyPanelBase || window.location.origin, invite.code)",
     )
 
     # Signing out reloads the page at the root, which would be Home
@@ -109,7 +126,7 @@ def patch_frontend(root: Path) -> None:
         providers,
         "window.location.href = response.authUrl;",
         "(window.top || window).location.href = response.authUrl;",
-        expected=5,
+        expected=7,
     )
     substitute(
         providers,
@@ -119,14 +136,18 @@ def patch_frontend(root: Path) -> None:
 
     # Those sites send the browser back to an address registered with them
     # beforehand, which the settings show to copy from. Under Ingress that is
-    # the page Home Assistant shows the app on, not the page itself.
-    settings = frontend / "src" / "pages" / "Settings"
-    for name, expected in (
-        ("ProviderSpecificFields.tsx", 3),
-        ("EditProviderForm.tsx", 9),
+    # the page Home Assistant shows the app on, not the page itself. A few of
+    # them are told that address by the client as well.
+    source = frontend / "src"
+    for path, expected in (
+        ("api/Settings/externalProviderService.ts", 2),
+        ("pages/Integrations/HuaweiCallback.tsx", 1),
+        ("pages/Integrations/OuraCallback.tsx", 1),
+        ("pages/Settings/ProviderSpecificFields.tsx", 3),
+        ("pages/Settings/EditProviderForm.tsx", 11),
     ):
         substitute(
-            settings / name,
+            source / path,
             "${window.location.origin}/",
             "${window.__sparkyCallbackBase || window.location.origin}/",
             expected=expected,
@@ -167,10 +188,12 @@ def patch_server(root: Path) -> None:
     for path, expected in (
         ("routes/fitbitRoutes.ts", 2),
         ("routes/googleHealthRoutes.ts", 2),
-        ("routes/ouraRoutes.ts", 2),
+        ("routes/huaweiRoutes.ts", 1),
+        ("routes/ouraRoutes.ts", 1),
         ("routes/polarRoutes.ts", 2),
         ("routes/stravaRoutes.ts", 1),
         ("routes/withingsRoutes.ts", 1),
+        ("integrations/coros/corosService.ts", 1),
         ("integrations/withings/withingsService.ts", 1),
     ):
         substitute(
@@ -185,7 +208,7 @@ def patch_server(root: Path) -> None:
     # on every interface would let anything else on the Supervisor's network
     # hand the server a user of its choosing.
     substitute(
-        main,
+        server / "startServer.ts",
         "const server = app.listen(PORT);",
         "const server = app.listen(Number(PORT), '127.0.0.1');",
     )
