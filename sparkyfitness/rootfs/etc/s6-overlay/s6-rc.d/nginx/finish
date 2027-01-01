@@ -2,13 +2,13 @@
 # shellcheck shell=bash
 # ==============================================================================
 # Home Assistant Community App: SparkyFitness
-# Take down the S6 supervision tree when nginx fails
+# Take down the S6 supervision tree when NGINX fails
 # ==============================================================================
 exit_code_container=$(</run/s6-linux-init-container-results/exitcode)
 readonly exit_code_container
 readonly exit_code_service="${1}"
 readonly exit_code_signal="${2}"
-readonly service="nginx"
+readonly service="NGINX"
 
 bashio::log.info \
   "Service ${service} exited with code ${exit_code_service}" \

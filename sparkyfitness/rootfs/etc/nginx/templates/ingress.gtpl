@@ -40,5 +40,11 @@ server {
     sub_filter '<base href="/" />' '<base href="$ingress_base/" />';
     {{ end }}
 
+    # What Home Assistant says about who is asking only ever reaches SparkyFitness
+    # under the names set above, never as sent.
+    proxy_set_header X-Remote-User-Id "";
+    proxy_set_header X-Remote-User-Name "";
+    proxy_set_header X-Remote-User-Display-Name "";
+
     include /etc/nginx/includes/locations.conf;
 }
