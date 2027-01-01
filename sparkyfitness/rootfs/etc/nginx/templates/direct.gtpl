@@ -18,7 +18,7 @@ server {
     ssl_certificate_key /ssl/{{ .keyfile }};
     {{ end }}
 
-    # See the map in nginx.conf.
+    # See the map in upstream.conf.
     proxy_set_header Origin $direct_origin;
 
     # Nobody is signed in by name here, whatever a request claims.
@@ -32,6 +32,12 @@ server {
     sub_filter_once on;
     sub_filter '<base href="/" />' '<base href="/" /><meta name="sparky-callback-base" content="{{ .callback_base }}" />';
     {{ end }}
+
+    # What Home Assistant says about who is asking only ever reaches SparkyFitness
+    # under the names set above, never as sent.
+    proxy_set_header X-Remote-User-Id "";
+    proxy_set_header X-Remote-User-Name "";
+    proxy_set_header X-Remote-User-Display-Name "";
 
     include /etc/nginx/includes/locations.conf;
 }
