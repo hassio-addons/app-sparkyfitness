@@ -1,4 +1,4 @@
-ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.0.1
+ARG BUILD_FROM=ghcr.io/hassio-addons/base:22.1.0
 ARG SPARKYFITNESS_VERSION="1.14.1"
 
 # SparkyFitness publishes container images, but as three separate ones: the
