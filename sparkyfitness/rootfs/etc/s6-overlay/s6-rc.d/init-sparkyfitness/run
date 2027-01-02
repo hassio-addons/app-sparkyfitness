@@ -128,10 +128,10 @@ printf "%s" "http://127.0.0.1:1" > "${ENV_DIR}/GARMIN_MICROSERVICE_URL"
 # so that one is kept for trace.
 log_level="WARN"
 case "$(bashio::string.lower "$(bashio::config 'log_level' 'info')")" in
-    trace)                  log_level="DEBUG" ;;
-    debug)                  log_level="INFO" ;;
-    info|notice|warning)    log_level="WARN" ;;
-    error|fatal)            log_level="ERROR" ;;
+    trace) log_level="DEBUG" ;;
+    debug) log_level="INFO" ;;
+    info | notice | warning) log_level="WARN" ;;
+    error | fatal) log_level="ERROR" ;;
 esac
 printf "%s" "${log_level}" > "${ENV_DIR}/SPARKY_FITNESS_LOG_LEVEL"
 
@@ -155,7 +155,7 @@ printf "%s" "${pg_major}" > "${ENV_DIR}/PG_MAJOR"
 # The release that actually moves between majors has to loosen this to let its
 # own upgrade step run. POSTGRES-UPGRADE.md covers what that involves.
 if bashio::fs.file_exists /data/postgres/PG_VERSION; then
-    pg_existing=$(</data/postgres/PG_VERSION)
+    pg_existing=$(< /data/postgres/PG_VERSION)
     if [[ "${pg_existing}" != "${pg_major}" ]]; then
         bashio::log.fatal
         bashio::log.fatal "This app now ships PostgreSQL ${pg_major}, but the database in"
